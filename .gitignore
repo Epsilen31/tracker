@@ -1,0 +1,14 @@
+# Personal credentials — NEVER commit this file
+config.js
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+*.swp
+*.swo
+
+# Node (not used in this project, but good practice)
+node_modules/

@@ -1,0 +1,27 @@
+# =============================================================================
+# NETLIFY CONFIGURATION
+# =============================================================================
+# This file tells Netlify how to serve the app.
+# It is a plain HTML/JS project — no build step is needed.
+
+[build]
+  # The root of the project is published directly.
+  publish = "."
+
+# Redirect all routes to index.html.
+# This ensures that if Netlify ever gets a request for a path that
+# doesn't match a file (e.g. /dashboard), it serves index.html instead
+# of returning a 404 error.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+
+# Security headers — good practice for any web app.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "camera=(), microphone=(), geolocation=()"

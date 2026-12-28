@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Personal Learning Tracker — track your software engineering journey."
+    />
+    <meta name="theme-color" content="#6c63ff" />
+
+    <title>Learning Tracker</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ============================================================
+     OFFLINE BANNER
+     ============================================================ -->
+    <div id="offline-banner" role="alert">
+      <span>⚠️</span>
+      <span>You are offline. Changes cannot be saved until you reconnect.</span>
+    </div>
+
+    <!-- ============================================================
+     LOADING OVERLAY
+     ============================================================ -->
+    <div id="loading-overlay" role="status" aria-label="Loading">
+      <div class="spinner"></div>
+      <p id="loading-text">Loading…</p>
+    </div>
+
+    <!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- ============================================================
+     AUTH SCREEN
+     ============================================================ -->
+    <div id="auth-screen">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="logo-icon">📚</div>
+          <h1>Learning Tracker</h1>
+          <p>Your personal SE journey companion</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="auth-tabs" role="tablist">
+          <button
+            class="auth-tab active"
+            role="tab"
+            aria-selected="true"
+            data-tab="login"
+            id="tab-login"
+          >
+            Log In
+          </button>
+          <button
+            class="auth-tab"
+            role="tab"
+            aria-selected="false"
+            data-tab="signup"
+            id="tab-signup"
+          >
+            Sign Up
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-form-panel active" id="panel-login" role="tabpanel">
+          <div class="auth-message" id="login-message"></div>
+          <form id="login-form" novalidate>
+            <div class="form-group">
+              <label for="login-email"
+                >Email <span class="required">*</span></label
+              >
+              <input
+                type="email"
+                id="login-email"
+                class="form-control"
+                placeholder="you@example.com"
+                required
+                autocomplete="email"
+              />
+            </div>
+            <div class="form-group">
+              <label for="login-password"
+                >Password <span class="required">*</span></label
+              >
+              <input
+                type="password"
+                id="login-password"
+                class="form-control"
+                placeholder="Your password"
+                required
+                autocomplete="current-password"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary" id="login-btn">
+              Log In
+            </button>
+          </form>
+        </div>
+
+        <!-- Signup Form -->
+        <div class="auth-form-panel" id="panel-signup" role="tabpanel">
+          <div class="auth-message" id="signup-message"></div>
+          <form id="signup-form" novalidate>
+            <div class="form-group">
+              <label for="signup-email"
+                >Email <span class="required">*</span></label
+              >
+              <input
+                type="email"
+                id="signup-email"
+                class="form-control"
+                placeholder="you@example.com"
+                required
+                autocomplete="email"
+              />
+            </div>
+            <div class="form-group">
+              <label for="signup-password"
+                >Password <span class="required">*</span></label
+              >
+              <input
+                type="password"
+                id="signup-password"
+                class="form-control"
+                placeholder="At least 6 characters"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+            <div class="form-group">
+              <label for="signup-confirm"
+                >Confirm Password <span class="required">*</span></label
+              >
+              <input
+                type="password"
+                id="signup-confirm"
+                class="form-control"
+                placeholder="Repeat your password"
+                required
+                autocomplete="new-password"
+              />
+            </div>
+            <button type="submit" class="btn btn-primary" id="signup-btn">
+              Create Account
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- /#auth-screen -->
+
+    <!-- ============================================================
+     MAIN APP (shown after login)
+     ============================================================ -->
+    <div id="app" style="display: none">
+      <!-- ── SIDEBAR ─────────────────────────────────────────── -->
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">
+            <div class="logo-icon">📚</div>
+            <div class="sidebar-logo-text">
+              <h2>Learning Tracker</h2>
+              <span>SE Journey</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-label">Main</div>
+          <button class="nav-item active" data-page="dashboard">
+            <span class="nav-icon">🏠</span> Dashboard
+          </button>
+          <button class="nav-item" data-page="daily">
+            <span class="nav-icon">📅</span> Daily Tracker
+          </button>
+
+          <div class="nav-label" style="margin-top: 8px">Trackers</div>
+          <button class="nav-item" data-page="dsa">
+            <span class="nav-icon">🧩</span> DSA Problems
+          </button>
+          <button class="nav-item" data-page="sysdesign">
+            <span class="nav-icon">🏗️</span> System Design
+          </button>
+          <button class="nav-item" data-page="backend">
+            <span class="nav-icon">⚙️</span> Backend &amp; AI
+          </button>
+
+          <div class="nav-label" style="margin-top: 8px">Planning</div>
+          <button class="nav-item" data-page="roadmap">
+            <span class="nav-icon">🗺️</span> Monthly Roadmap
+          </button>
+
+          <div class="nav-label" style="margin-top: 8px">Data</div>
+          <button class="nav-item" data-page="backup">
+            <span class="nav-icon">💾</span> Backup &amp; Restore
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <div class="user-email" id="user-email">loading…</div>
+          </div>
+          <button class="btn-logout" id="logout-btn">
+            <span>⬅️</span> Log Out
+          </button>
+        </div>
+      </aside>
+      <!-- /.sidebar -->
+
+      <!-- Mobile overlay -->
+      <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+      <!-- ── MAIN CONTENT ────────────────────────────────────── -->
+      <div class="main-content">
+        <!-- Mobile top bar -->
+        <header class="mobile-topbar">
+          <span class="mobile-topbar-title" id="mobile-page-title"
+            >Dashboard</span
+          >
+          <button
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open menu"
+          >
+            ☰
+          </button>
+        </header>
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: DASHBOARD
+         ════════════════════════════════════════════════════ -->
+        <section class="page active" id="page-dashboard" aria-label="Dashboard">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Dashboard</h1>
+              <p id="dashboard-date">Today is …</p>
+            </div>
+            <button
+              class="btn btn-primary"
+              id="dash-add-task-btn"
+              style="width: auto"
+            >
+              + Add Task
+            </button>
+          </div>
+
+          <!-- Stats -->
+          <div class="stat-grid" id="dashboard-stats">
+            <div class="stat-card">
+              <div class="stat-card-label">Today's Tasks</div>
+              <div class="stat-card-value accent" id="stat-total">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Completed</div>
+              <div class="stat-card-value success" id="stat-done">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">Pending</div>
+              <div class="stat-card-value warning" id="stat-pending">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-card-label">In Progress</div>
+              <div class="stat-card-value info" id="stat-inprogress">—</div>
+            </div>
+          </div>
+
+          <!-- Today's task list -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Today's Learning Tasks</span>
+            </div>
+            <div class="card-body">
+              <div class="task-list" id="dashboard-task-list">
+                <div class="empty-state">
+                  <div class="empty-icon">📋</div>
+                  <p>
+                    No tasks for today yet. Click "Add Task" to get started.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- /#page-dashboard -->
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: DAILY TRACKER
+         ════════════════════════════════════════════════════ -->
+        <section
+          class="page"
+          id="page-daily"
+          aria-label="Daily Learning Tracker"
+        >
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Daily Tracker</h1>
+              <p>Add and manage your daily learning tasks.</p>
+            </div>
+            <button
+              class="btn btn-primary"
+              id="daily-add-btn"
+              style="width: auto"
+            >
+              + Add Task
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="filter-bar">
+            <div class="form-group">
+              <label for="daily-filter-date">Date</label>
+              <input type="date" id="daily-filter-date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="daily-filter-category">Category</label>
+              <select id="daily-filter-category" class="form-control">
+                <option value="">All Categories</option>
+                <option>DSA</option>
+                <option>Java</option>
+                <option>Spring Boot</option>
+                <option>LLD</option>
+                <option>HLD</option>
+                <option>Microservices</option>
+                <option>Cloud / DevOps</option>
+                <option>AI Engineering</option>
+                <option>Projects</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="daily-filter-status">Status</label>
+              <select id="daily-filter-status" class="form-control">
+                <option value="">All Statuses</option>
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="daily-filter-clear">
+              Clear
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 0">
+              <div class="table-wrap">
+                <table class="data-table" id="daily-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Category</th>
+                      <th>Date</th>
+                      <th>Est. (min)</th>
+                      <th>Actual (min)</th>
+                      <th>Status</th>
+                      <th style="text-align: right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="daily-tbody">
+                    <tr class="loading-row">
+                      <td colspan="7">Loading…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- /#page-daily -->
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: DSA PATTERN TRACKER
+         ════════════════════════════════════════════════════ -->
+        <section class="page" id="page-dsa" aria-label="DSA Pattern Tracker">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>DSA Patterns</h1>
+              <p>
+                Learn one pattern at a time. Build your question collection as
+                you practice.
+              </p>
+            </div>
+          </div>
+
+          <!-- Two-panel layout: pattern nav on left, questions on right -->
+          <div class="dsa-layout">
+            <!-- LEFT: Pattern + Variation selector -->
+            <div class="dsa-nav-panel">
+              <div class="dsa-nav-header">
+                <span class="card-title">Patterns</span>
+                <button
+                  class="btn btn-sm btn-secondary"
+                  id="dsa-add-pattern-btn"
+                >
+                  + Pattern
+                </button>
+              </div>
+              <div id="dsa-pattern-list">
+                <!-- rendered by JS -->
+              </div>
+            </div>
+
+            <!-- RIGHT: Questions for selected pattern / variation -->
+            <div class="dsa-question-panel">
+              <!-- shown when nothing is selected -->
+              <div
+                id="dsa-select-prompt"
+                class="empty-state"
+                style="padding-top: 60px"
+              >
+                <div class="empty-icon">🧩</div>
+                <p>Select a pattern on the left to see your questions.</p>
+              </div>
+
+              <!-- shown when a pattern/variation is active -->
+              <div id="dsa-question-view" style="display: none">
+                <div class="dsa-question-header">
+                  <div>
+                    <div class="dsa-breadcrumb" id="dsa-breadcrumb">
+                      Pattern / Variation
+                    </div>
+                    <div
+                      class="dsa-question-count"
+                      id="dsa-question-count"
+                    ></div>
+                  </div>
+                  <button
+                    class="btn btn-primary"
+                    id="dsa-add-question-btn"
+                    style="width: auto"
+                  >
+                    + Add Question
+                  </button>
+                </div>
+
+                <!-- Filter bar (only visible when questions exist) -->
+                <div
+                  class="filter-bar"
+                  id="dsa-filter-bar"
+                  style="margin-bottom: 16px"
+                >
+                  <div class="form-group">
+                    <label for="dsa-filter-difficulty">Difficulty</label>
+                    <select id="dsa-filter-difficulty" class="form-control">
+                      <option value="">All</option>
+                      <option>Easy</option>
+                      <option>Medium</option>
+                      <option>Hard</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="dsa-filter-status">Status</label>
+                    <select id="dsa-filter-status" class="form-control">
+                      <option value="">All</option>
+                      <option>Not Started</option>
+                      <option>Attempted</option>
+                      <option>Solved</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="dsa-filter-confidence">Confidence</label>
+                    <select id="dsa-filter-confidence" class="form-control">
+                      <option value="">All</option>
+                      <option>Low</option>
+                      <option>Medium</option>
+                      <option>High</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-secondary" id="dsa-filter-clear">
+                    Clear
+                  </button>
+                </div>
+
+                <!-- Question cards -->
+                <div id="dsa-question-list">
+                  <!-- rendered by JS -->
+                </div>
+              </div>
+            </div>
+            <!-- /.dsa-question-panel -->
+          </div>
+          <!-- /.dsa-layout -->
+        </section>
+        <!-- /#page-dsa -->
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: SYSTEM DESIGN TRACKER
+         ════════════════════════════════════════════════════ -->
+        <section
+          class="page"
+          id="page-sysdesign"
+          aria-label="System Design Tracker"
+        >
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>System Design</h1>
+              <p>Track your LLD and HLD preparation topics.</p>
+            </div>
+            <button class="btn btn-primary" id="sd-add-btn" style="width: auto">
+              + Add Topic
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="filter-bar">
+            <div class="form-group">
+              <label for="sd-filter-type">Type</label>
+              <select id="sd-filter-type" class="form-control">
+                <option value="">LLD &amp; HLD</option>
+                <option>LLD</option>
+                <option>HLD</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sd-filter-status">Status</label>
+              <select id="sd-filter-status" class="form-control">
+                <option value="">All</option>
+                <option>Not Started</option>
+                <option>Learning</option>
+                <option>Practiced</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="sd-filter-clear">
+              Clear
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 0">
+              <div class="table-wrap">
+                <table class="data-table" id="sd-table">
+                  <thead>
+                    <tr>
+                      <th>Topic</th>
+                      <th>Type</th>
+                      <th>Date</th>
+                      <th>Status</th>
+                      <th>Notes</th>
+                      <th style="text-align: right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sd-tbody">
+                    <tr class="loading-row">
+                      <td colspan="6">Loading…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- /#page-sysdesign -->
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: BACKEND & AI TRACKER
+         ════════════════════════════════════════════════════ -->
+        <section
+          class="page"
+          id="page-backend"
+          aria-label="Backend and AI Learning Tracker"
+        >
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Backend &amp; AI</h1>
+              <p>Track Java, Spring Boot, Cloud, and AI learning topics.</p>
+            </div>
+            <button class="btn btn-primary" id="be-add-btn" style="width: auto">
+              + Add Topic
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="filter-bar">
+            <div class="form-group">
+              <label for="be-filter-category">Category</label>
+              <select id="be-filter-category" class="form-control">
+                <option value="">All Categories</option>
+                <option>Advanced Java</option>
+                <option>Spring Boot</option>
+                <option>Spring Security</option>
+                <option>Hibernate &amp; JPA</option>
+                <option>REST APIs</option>
+                <option>Microservices</option>
+                <option>Kafka</option>
+                <option>Redis</option>
+                <option>Docker</option>
+                <option>AWS</option>
+                <option>CI/CD</option>
+                <option>AI Engineering</option>
+                <option>RAG</option>
+                <option>Agentic AI</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="be-filter-status">Status</label>
+              <select id="be-filter-status" class="form-control">
+                <option value="">All</option>
+                <option>Not Started</option>
+                <option>Learning</option>
+                <option>Practiced</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary" id="be-filter-clear">
+              Clear
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-body" style="padding: 0">
+              <div class="table-wrap">
+                <table class="data-table" id="be-table">
+                  <thead>
+                    <tr>
+                      <th>Topic</th>
+                      <th>Category</th>
+                      <th>Status</th>
+                      <th>Notes</th>
+                      <th style="text-align: right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="be-tbody">
+                    <tr class="loading-row">
+                      <td colspan="5">Loading…</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- /#page-backend -->
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: MONTHLY ROADMAP
+         ════════════════════════════════════════════════════ -->
+        <section class="page" id="page-roadmap" aria-label="Monthly Roadmap">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Monthly Roadmap</h1>
+              <p>Your 12-month software engineering learning plan.</p>
+            </div>
+          </div>
+
+          <div class="roadmap-grid" id="roadmap-grid">
+            <div class="empty-state">
+              <div class="empty-icon">🗺️</div>
+              <p>Loading roadmap…</p>
+            </div>
+          </div>
+        </section>
+        <!-- /#page-roadmap -->
+
+        <!-- ════════════════════════════════════════════════════
+         PAGE: BACKUP & RESTORE
+         ════════════════════════════════════════════════════ -->
+        <section class="page" id="page-backup" aria-label="Backup and Restore">
+          <div class="page-header">
+            <div class="page-header-left">
+              <h1>Backup &amp; Restore</h1>
+              <p>
+                Export all your data to a JSON file, or import a previous
+                backup.
+              </p>
+            </div>
+          </div>
+
+          <div class="io-grid">
+            <!-- Export -->
+            <div class="io-card">
+              <h3>⬇️ Export Data</h3>
+              <p>
+                Downloads all your tasks, problems, and topics as a single JSON
+                file. Keep this file somewhere safe — it is your backup.
+              </p>
+              <button class="btn btn-secondary" id="export-btn">
+                Download JSON Backup
+              </button>
+            </div>
+
+            <!-- Import -->
+            <div class="io-card">
+              <h3>⬆️ Import Data</h3>
+              <p>
+                Upload a JSON file exported from this app. The app will validate
+                the file before saving.
+                <strong
+                  >Existing records with the same ID will not be overwritten
+                  unless you confirm.</strong
+                >
+              </p>
+              <button class="btn btn-secondary" id="import-trigger-btn">
+                Choose JSON File
+              </button>
+              <input
+                type="file"
+                id="import-file-input"
+                accept=".json,application/json"
+              />
+            </div>
+          </div>
+
+          <div class="card mt-6" id="import-preview-card" style="display: none">
+            <div class="card-header">
+              <span class="card-title">Import Preview</span>
+            </div>
+            <div class="card-body" id="import-preview-body"></div>
+            <div
+              class="modal-footer"
+              style="border-top: 1px solid var(--border)"
+            >
+              <button class="btn btn-secondary" id="import-cancel-btn">
+                Cancel
+              </button>
+              <button
+                class="btn btn-primary"
+                id="import-confirm-btn"
+                style="width: auto"
+              >
+                Confirm Import
+              </button>
+            </div>
+          </div>
+        </section>
+        <!-- /#page-backup -->
+      </div>
+      <!-- /.main-content -->
+    </div>
+    <!-- /#app -->
+
+    <!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+    <!-- ── Daily Task Modal ───────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="daily-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="daily-modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="daily-modal-title">Add Task</h2>
+          <button
+            class="modal-close"
+            data-close="daily-modal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="daily-form" novalidate>
+            <input type="hidden" id="daily-id" />
+            <div class="form-group">
+              <label for="daily-title"
+                >Task Title <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                id="daily-title"
+                class="form-control"
+                placeholder="e.g. Solve 5 LeetCode array problems"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="daily-category"
+                >Category <span class="required">*</span></label
+              >
+              <select id="daily-category" class="form-control" required>
+                <option value="">Select…</option>
+                <option>DSA</option>
+                <option>Java</option>
+                <option>Spring Boot</option>
+                <option>LLD</option>
+                <option>HLD</option>
+                <option>Microservices</option>
+                <option>Cloud / DevOps</option>
+                <option>AI Engineering</option>
+                <option>Projects</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="daily-est"
+                  >Estimated (min) <span class="required">*</span></label
+                >
+                <input
+                  type="number"
+                  id="daily-est"
+                  class="form-control"
+                  placeholder="60"
+                  min="1"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="daily-actual">Actual (min)</label>
+                <input
+                  type="number"
+                  id="daily-actual"
+                  class="form-control"
+                  placeholder="Optional"
+                  min="0"
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="daily-status"
+                >Status <span class="required">*</span></label
+              >
+              <select id="daily-status" class="form-control" required>
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="daily-notes">Notes</label>
+              <textarea
+                id="daily-notes"
+                class="form-control"
+                placeholder="Any notes about this task…"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="daily-modal">
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            id="daily-save-btn"
+            style="width: auto"
+          >
+            Save Task
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DSA Question Modal ─────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="dsa-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dsa-modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dsa-modal-title">Add Question</h2>
+          <button class="modal-close" data-close="dsa-modal" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="dsa-form" novalidate>
+            <input type="hidden" id="dsa-id" />
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pattern</label>
+                <input
+                  type="text"
+                  id="dsa-pattern-display"
+                  class="form-control"
+                  readonly
+                  style="opacity: 0.6"
+                />
+              </div>
+              <div class="form-group">
+                <label>Variation</label>
+                <input
+                  type="text"
+                  id="dsa-variation-display"
+                  class="form-control"
+                  readonly
+                  style="opacity: 0.6"
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="dsa-name"
+                >Question Name <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                id="dsa-name"
+                class="form-control"
+                placeholder="e.g. Two Sum"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="dsa-platform">Platform</label>
+                <select id="dsa-platform" class="form-control">
+                  <option value="">Select…</option>
+                  <option>LeetCode</option>
+                  <option>GeeksforGeeks</option>
+                  <option>HackerRank</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dsa-url">Question URL</label>
+                <input
+                  type="url"
+                  id="dsa-url"
+                  class="form-control"
+                  placeholder="https://…"
+                />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="dsa-difficulty"
+                  >Difficulty <span class="required">*</span></label
+                >
+                <select id="dsa-difficulty" class="form-control" required>
+                  <option value="">Select…</option>
+                  <option>Easy</option>
+                  <option>Medium</option>
+                  <option>Hard</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="dsa-status"
+                  >Status <span class="required">*</span></label
+                >
+                <select id="dsa-status" class="form-control" required>
+                  <option>Not Started</option>
+                  <option>Attempted</option>
+                  <option>Solved</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="dsa-confidence"
+                >Confidence <span class="required">*</span></label
+              >
+              <select id="dsa-confidence" class="form-control" required>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="dsa-notes">Notes</label>
+              <textarea
+                id="dsa-notes"
+                class="form-control"
+                placeholder="Approach, edge cases, revision notes…"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="dsa-modal">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="dsa-save-btn" style="width: auto">
+            Save Question
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DSA Add Pattern Modal ──────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="dsa-pattern-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dsa-pattern-modal-title"
+    >
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dsa-pattern-modal-title">Add Pattern</h2>
+          <button
+            class="modal-close"
+            data-close="dsa-pattern-modal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="dsa-new-pattern"
+              >Pattern Name <span class="required">*</span></label
+            >
+            <input
+              type="text"
+              id="dsa-new-pattern"
+              class="form-control"
+              placeholder="e.g. Sliding Window"
+            />
+          </div>
+          <div class="form-group">
+            <label for="dsa-new-variation"
+              >First Variation <span class="required">*</span></label
+            >
+            <input
+              type="text"
+              id="dsa-new-variation"
+              class="form-control"
+              placeholder="e.g. Fixed Size Window"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="dsa-pattern-modal">
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            id="dsa-pattern-save-btn"
+            style="width: auto"
+          >
+            Add Pattern
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DSA Add Variation Modal ────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="dsa-variation-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dsa-variation-modal-title"
+    >
+      <div class="modal" style="max-width: 400px">
+        <div class="modal-header">
+          <h2 class="modal-title" id="dsa-variation-modal-title">
+            Add Variation
+          </h2>
+          <button
+            class="modal-close"
+            data-close="dsa-variation-modal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Pattern</label>
+            <input
+              type="text"
+              id="dsa-variation-pattern-display"
+              class="form-control"
+              readonly
+              style="opacity: 0.6"
+            />
+          </div>
+          <div class="form-group">
+            <label for="dsa-new-variation-name"
+              >Variation Name <span class="required">*</span></label
+            >
+            <input
+              type="text"
+              id="dsa-new-variation-name"
+              class="form-control"
+              placeholder="e.g. Variable Size Window"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="dsa-variation-modal">
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            id="dsa-variation-save-btn"
+            style="width: auto"
+          >
+            Add Variation
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- ── System Design Modal ────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="sd-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="sd-modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="sd-modal-title">Add Topic</h2>
+          <button class="modal-close" data-close="sd-modal" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="sd-form" novalidate>
+            <input type="hidden" id="sd-id" />
+            <div class="form-group">
+              <label for="sd-name"
+                >Topic Name <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                id="sd-name"
+                class="form-control"
+                placeholder="e.g. Design a Parking Lot"
+                required
+              />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="sd-type"
+                  >Type <span class="required">*</span></label
+                >
+                <select id="sd-type" class="form-control" required>
+                  <option value="">Select…</option>
+                  <option>LLD</option>
+                  <option>HLD</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="sd-date">Date</label>
+                <input type="date" id="sd-date" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="sd-status"
+                >Status <span class="required">*</span></label
+              >
+              <select id="sd-status" class="form-control" required>
+                <option>Not Started</option>
+                <option>Learning</option>
+                <option>Practiced</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="sd-notes">Notes</label>
+              <textarea
+                id="sd-notes"
+                class="form-control"
+                placeholder="Key design patterns, diagrams, resources…"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="sd-modal">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="sd-save-btn" style="width: auto">
+            Save Topic
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Backend & AI Modal ─────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="be-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="be-modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="be-modal-title">Add Topic</h2>
+          <button class="modal-close" data-close="be-modal" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="be-form" novalidate>
+            <input type="hidden" id="be-id" />
+            <div class="form-group">
+              <label for="be-name"
+                >Topic Name <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                id="be-name"
+                class="form-control"
+                placeholder="e.g. Spring Security JWT Auth"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="be-category"
+                >Category <span class="required">*</span></label
+              >
+              <select id="be-category" class="form-control" required>
+                <option value="">Select…</option>
+                <option>Advanced Java</option>
+                <option>Spring Boot</option>
+                <option>Spring Security</option>
+                <option>Hibernate &amp; JPA</option>
+                <option>REST APIs</option>
+                <option>Microservices</option>
+                <option>Kafka</option>
+                <option>Redis</option>
+                <option>Docker</option>
+                <option>AWS</option>
+                <option>CI/CD</option>
+                <option>AI Engineering</option>
+                <option>RAG</option>
+                <option>Agentic AI</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="be-status"
+                >Status <span class="required">*</span></label
+              >
+              <select id="be-status" class="form-control" required>
+                <option>Not Started</option>
+                <option>Learning</option>
+                <option>Practiced</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="be-notes">Notes</label>
+              <textarea
+                id="be-notes"
+                class="form-control"
+                placeholder="Resources, key concepts, next steps…"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="be-modal">
+            Cancel
+          </button>
+          <button class="btn btn-primary" id="be-save-btn" style="width: auto">
+            Save Topic
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Roadmap Edit Modal ─────────────────────────── -->
+    <div
+      class="modal-overlay"
+      id="roadmap-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="roadmap-modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="roadmap-modal-title">Edit Month</h2>
+          <button
+            class="modal-close"
+            data-close="roadmap-modal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="roadmap-form" novalidate>
+            <input type="hidden" id="roadmap-id" />
+            <input type="hidden" id="roadmap-month-number" />
+            <div class="form-group">
+              <label for="roadmap-label">Month Label</label>
+              <input
+                type="text"
+                id="roadmap-label"
+                class="form-control"
+                readonly
+                style="opacity: 0.6"
+              />
+            </div>
+            <div class="form-group">
+              <label for="roadmap-goals"
+                >Goals <span class="required">*</span></label
+              >
+              <textarea
+                id="roadmap-goals"
+                class="form-control"
+                required
+                placeholder="Describe your learning goals for this month…"
+                style="min-height: 120px"
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="roadmap-status"
+                >Status <span class="required">*</span></label
+              >
+              <select id="roadmap-status" class="form-control" required>
+                <option>Not Started</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="roadmap-notes">Notes</label>
+              <textarea
+                id="roadmap-notes"
+                class="form-control"
+                placeholder="Reflections, what you actually did…"
+              ></textarea>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="roadmap-modal">
+            Cancel
+          </button>
+          <button
+            class="btn btn-primary"
+            id="roadmap-save-btn"
+            style="width: auto"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Confirm Delete Modal ───────────────────────── -->
+    <div
+      class="modal-overlay confirm-modal"
+      id="confirm-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="confirm-modal-title">Confirm Delete</h2>
+          <button
+            class="modal-close"
+            data-close="confirm-modal"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="modal-body" id="confirm-modal-body">
+          Are you sure you want to delete this record? This action cannot be
+          undone.
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-close="confirm-modal">
+            Cancel
+          </button>
+          <button
+            class="btn btn-danger"
+            id="confirm-delete-btn"
+            style="width: auto"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+     SCRIPTS
+     Load order: Supabase CDN → config.js → app.js
+     ============================================================ -->
+
+    <!-- Supabase JS client (CDN, no build step needed) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+    <!-- Your credentials (you create this from config.example.js) -->
+    <script src="config.js"></script>
+
+    <!-- Main application logic -->
+    <script src="app.js"></script>
+  </body>
+</html>
